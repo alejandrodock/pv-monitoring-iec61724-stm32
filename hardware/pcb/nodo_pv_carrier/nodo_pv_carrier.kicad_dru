@@ -1,0 +1,32 @@
+(version 1)
+
+# Excepcion fisica inevitable: separacion intrinseca de 0.54 mm entre pads adyacentes
+# de 2.0 mm pertenecientes al MISMO componente paso 2.54 mm (headers, DIP-8, TO-220, LED).
+# En TODO el resto del tablero (pista-pista, pista-pad, pista-via, via-pad, pad-pad de
+# huellas distintas) rige estrictamente clearance >= 1.0 mm definido por NetClass.
+(rule "Pitch_254_IntraFootprint_PadGap"
+  (layer outer)
+  (constraint clearance (min 0.50mm))
+  (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent && A.Net != B.Net")
+)
+
+# Regla estricta de ancho minimo de pistas de potencia (+5V, +3.3V, +12V, -12V, GND): >= 1.2 mm
+(rule "Power_Track_Width_Min_1_2mm"
+  (layer outer)
+  (constraint track_width (min 1.20mm))
+  (condition "A.NetClass == 'Power'")
+)
+
+# Regla estricta de ancho minimo de pistas de senal: >= 1.0 mm
+(rule "Signal_Track_Width_Min_1_0mm"
+  (layer outer)
+  (constraint track_width (min 1.00mm))
+  (condition "A.NetClass == 'Default'")
+)
+
+# Regla estricta de vias non-PTH: diametro externo exacto 2.0 mm, perforacion 0.7 mm
+(rule "NonPTH_Via_Size_2_0mm_0_7mm"
+  (constraint via_diameter (min 2.00mm) (max 2.00mm))
+  (constraint hole_size (min 0.70mm) (max 0.70mm))
+  (condition "A.Type == 'Via'")
+)

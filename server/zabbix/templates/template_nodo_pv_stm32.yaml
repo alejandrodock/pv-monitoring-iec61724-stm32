@@ -1,0 +1,1121 @@
+zabbix_export:
+  version: '6.4'
+  template_groups:
+    - uuid: 7df96b18c230490a9a0a9e2307226338
+      name: 'Templates/IoT Fotovoltaico UMSA'
+  templates:
+    - uuid: 4a9e6d881f2a4c799b1e63b8c04d1040
+      template: 'Nodo Fotovoltaico STM32L432KC Modbus TCP'
+      name: 'Nodo Fotovoltaico STM32L432KC Modbus TCP (IEC 61724-1 Clase B / FCAPS)'
+      description: |
+        Plantilla unificada IEC 61724-1:2021 Clase B + ITU-T M.3400 FCAPS para el nodo embebido
+        NUCLEO-L432KC (W5500 Modbus TCP puerto 502) conectado al inversor Huawei SUN2000-L1 (RS-485),
+        piranómetro Kipp & Zonen SP Lite2 y sondas PT100 con transmisores Greisinger GTP-SG.
+        Arreglo nominal P0 = 1.94 kWp (4 x 485 Wp). Lectura masiva de 52 Holding Registers (PDU 0..51)
+        con promedios reales de 1 min (Cl. 6.1), Factor de Potencia (32084), PR/PR'25°C, completitud
+        de muestras (Cl. 12.2.2) e ingesta meteorológica remota R (GHI, viento y lluvia vía Open-Meteo).
+      groups:
+        - name: 'Templates/IoT Fotovoltaico UMSA'
+      macros:
+        - macro: '{$PV_NODE_IP}'
+          value: '192.168.0.50'
+          description: 'IP estática del W5500 (o "pv-simulator" en modo prueba Docker)'
+        - macro: '{$PV_NODE_PORT}'
+          value: '502'
+          description: 'Puerto TCP del servidor Modbus'
+        - macro: '{$PV_P0_W}'
+          value: '1940'
+          description: 'Potencia nominal DC del arreglo fotovoltaico en STC (4 x 485 Wp)'
+        - macro: '{$PV_GAMMA}'
+          value: '-0.0035'
+          description: 'Coeficiente térmico de potencia máxima del módulo (1/°C)'
+        - macro: '{$PV_LAT}'
+          value: '-16.4897'
+          description: 'Latitud exacta de la planta fotovoltaica (16°29''23.0"S)'
+        - macro: '{$PV_LON}'
+          value: '-68.1624'
+          description: 'Longitud exacta de la planta fotovoltaica (68°09''44.6"W)'
+      items:
+        # ==============================================================================
+        # 1. ÍTEM MAESTRO MODBUS TCP (52 HOLDING REGISTERS EN UNA SOLA TRAMA FC03)
+        # ==============================================================================
+        - uuid: 10000000000040008000000000000001
+          name: 'STM32 - Lectura Masiva Modbus TCP (Regs 1..52)'
+          type: ZABBIX_PASSIVE
+          key: 'modbus.get[tcp://{$PV_NODE_IP}:{$PV_NODE_PORT},1,3,0,52]'
+          delay: 1m
+          history: 7d
+          trends: '0'
+          value_type: TEXT
+          description: 'Ítem Maestro IEC 61724-1 Clase B (intervalo 1 min). Lee 52 Holding Registers desde PDU 0.'
+
+        # ==============================================================================
+        # 2. SENSORES AMBIENTALES INSTANTÁNEOS Y SALUD (PDU 0..4)
+        # ==============================================================================
+        - uuid: 10000000000040008000000000000002
+          name: 'Irradiancia Solar POA Instantánea (SP Lite2)'
+          type: DEPENDENT
+          key: solar.irradiance
+          delay: '0'
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: 'W/m2'
+          master_item:
+            key: 'modbus.get[tcp://{$PV_NODE_IP}:{$PV_NODE_PORT},1,3,0,52]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.[0]'
+            - type: JAVASCRIPT
+              parameters:
+                - "var v = Number(value); if (v === 65535) throw 'Sensor SP Lite2 invalido'; return v * 0.1;"
+              error_handler: DISCARD_VALUE
+
+        - uuid: 10000000000040008000000000000003
+          name: 'Temperatura de Módulo Instantánea (PT100 + GTP-SG)'
+          type: DEPENDENT
+          key: temp.module
+          delay: '0'
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: '°C'
+          master_item:
+            key: 'modbus.get[tcp://{$PV_NODE_IP}:{$PV_NODE_PORT},1,3,0,52]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.[1]'
+            - type: JAVASCRIPT
+              parameters:
+                - "var v = Number(value); if (v === 32768) throw 'PT100 modulo invalida'; return (v >= 32768 ? v - 65536 : v) * 0.01;"
+              error_handler: DISCARD_VALUE
+
+        - uuid: 10000000000040008000000000000004
+          name: 'Temperatura Ambiente Instantánea (PT100 + GTP-SG)'
+          type: DEPENDENT
+          key: temp.ambient
+          delay: '0'
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: '°C'
+          master_item:
+            key: 'modbus.get[tcp://{$PV_NODE_IP}:{$PV_NODE_PORT},1,3,0,52]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.[2]'
+            - type: JAVASCRIPT
+              parameters:
+                - "var v = Number(value); if (v === 32768) throw 'PT100 ambiente invalida'; return (v >= 32768 ? v - 65536 : v) * 0.01;"
+              error_handler: DISCARD_VALUE
+
+        - uuid: 10000000000040008000000000000005
+          name: 'Índice UV Auxiliar (ADC1 PA0)'
+          type: DEPENDENT
+          key: solar.uv_index
+          delay: '0'
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: 'UV'
+          master_item:
+            key: 'modbus.get[tcp://{$PV_NODE_IP}:{$PV_NODE_PORT},1,3,0,52]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.[3]'
+            - type: JAVASCRIPT
+              parameters:
+                - "var v = Number(value); if (v === 65535) throw 'Canal UV invalido'; return v * 0.01;"
+              error_handler: DISCARD_VALUE
+
+        - uuid: 10000000000040008000000000000006
+          name: 'Salud del Nodo Embebido'
+          type: DEPENDENT
+          key: sys.health_status
+          delay: '0'
+          history: 90d
+          trends: 365d
+          value_type: UNSIGNED
+          master_item:
+            key: 'modbus.get[tcp://{$PV_NODE_IP}:{$PV_NODE_PORT},1,3,0,52]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.[4]'
+
+        # ==============================================================================
+        # 3. INVERSOR HUAWEI SUN2000-L1 (PDU 5..19, 29..30, 34)
+        # ==============================================================================
+        - uuid: 10000000000040008000000000000007
+          name: 'Voltaje DC Cadena PV1 (Huawei 32016)'
+          type: DEPENDENT
+          key: pv.voltage_pv1
+          delay: '0'
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: 'V'
+          master_item:
+            key: 'modbus.get[tcp://{$PV_NODE_IP}:{$PV_NODE_PORT},1,3,0,52]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.[5]'
+            - type: JAVASCRIPT
+              parameters:
+                - "var v = Number(value); if (v === 32768) throw 'Inversor no disponible'; return (v >= 32768 ? v - 65536 : v) * 0.1;"
+              error_handler: DISCARD_VALUE
+
+        - uuid: 10000000000040008000000000000008
+          name: 'Corriente DC Cadena PV1 (Huawei 32017)'
+          type: DEPENDENT
+          key: pv.current_pv1
+          delay: '0'
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: 'A'
+          master_item:
+            key: 'modbus.get[tcp://{$PV_NODE_IP}:{$PV_NODE_PORT},1,3,0,52]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.[6]'
+            - type: JAVASCRIPT
+              parameters:
+                - "var v = Number(value); if (v === 32768) throw 'Inversor no disponible'; return (v >= 32768 ? v - 65536 : v) * 0.01;"
+              error_handler: DISCARD_VALUE
+
+        - uuid: 10000000000040008000000000000009
+          name: 'Potencia Activa CA (Huawei 32080)'
+          type: DEPENDENT
+          key: ac.active_power
+          delay: '0'
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: 'W'
+          master_item:
+            key: 'modbus.get[tcp://{$PV_NODE_IP}:{$PV_NODE_PORT},1,3,0,52]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.[7]'
+            - type: JAVASCRIPT
+              parameters:
+                - "var v = Number(value); if (v === 32768) throw 'Inversor no disponible'; var s = (v >= 32768 ? v - 65536 : v); return s < 0 ? 0 : s;"
+              error_handler: DISCARD_VALUE
+
+        - uuid: 10000000000040008000000000000010
+          name: 'Energía Diaria Generada (Huawei 32114)'
+          type: DEPENDENT
+          key: ac.energy_today
+          delay: '0'
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: 'kWh'
+          master_item:
+            key: 'modbus.get[tcp://{$PV_NODE_IP}:{$PV_NODE_PORT},1,3,0,52]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.[8]'
+            - type: JAVASCRIPT
+              parameters:
+                - "var v = Number(value); if (v === 65535) throw 'Inversor no disponible'; return v * 0.01;"
+              error_handler: DISCARD_VALUE
+
+        - uuid: 10000000000040008000000000000011
+          name: 'Frecuencia de Red CA (Huawei 32085)'
+          type: DEPENDENT
+          key: ac.grid_frequency
+          delay: '0'
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: 'Hz'
+          master_item:
+            key: 'modbus.get[tcp://{$PV_NODE_IP}:{$PV_NODE_PORT},1,3,0,52]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.[9]'
+            - type: JAVASCRIPT
+              parameters:
+                - "var v = Number(value); if (v === 65535) throw 'Inversor no disponible'; return v * 0.01;"
+              error_handler: DISCARD_VALUE
+
+        - uuid: 10000000000040008000000000000012
+          name: 'Temperatura Interna del Inversor (Huawei 32087)'
+          type: DEPENDENT
+          key: inv.temperature
+          delay: '0'
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: '°C'
+          master_item:
+            key: 'modbus.get[tcp://{$PV_NODE_IP}:{$PV_NODE_PORT},1,3,0,52]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.[10]'
+            - type: JAVASCRIPT
+              parameters:
+                - "var v = Number(value); if (v === 32768) throw 'Inversor no disponible'; return (v >= 32768 ? v - 65536 : v) * 0.1;"
+              error_handler: DISCARD_VALUE
+
+        - uuid: 10000000000040008000000000000013
+          name: 'Estado Operativo del Inversor (Huawei 32089)'
+          type: DEPENDENT
+          key: inv.status
+          delay: '0'
+          history: 90d
+          trends: 365d
+          value_type: UNSIGNED
+          master_item:
+            key: 'modbus.get[tcp://{$PV_NODE_IP}:{$PV_NODE_PORT},1,3,0,52]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.[11]'
+
+        - uuid: 10000000000040008000000000000014
+          name: 'Mapa de Alarmas del Nodo (Bitfield)'
+          type: DEPENDENT
+          key: sys.alarms
+          delay: '0'
+          history: 90d
+          trends: 365d
+          value_type: UNSIGNED
+          master_item:
+            key: 'modbus.get[tcp://{$PV_NODE_IP}:{$PV_NODE_PORT},1,3,0,52]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.[12]'
+
+        - uuid: 10000000000040008000000000000027
+          name: 'Voltaje DC Cadena PV2 (Huawei 32018)'
+          type: DEPENDENT
+          key: pv.voltage_pv2
+          delay: '0'
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: 'V'
+          master_item:
+            key: 'modbus.get[tcp://{$PV_NODE_IP}:{$PV_NODE_PORT},1,3,0,52]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.[13]'
+            - type: JAVASCRIPT
+              parameters:
+                - "var v = Number(value); if (v === 32768) throw 'Inversor no disponible'; return (v >= 32768 ? v - 65536 : v) * 0.1;"
+              error_handler: DISCARD_VALUE
+
+        - uuid: 10000000000040008000000000000028
+          name: 'Corriente DC Cadena PV2 (Huawei 32019)'
+          type: DEPENDENT
+          key: pv.current_pv2
+          delay: '0'
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: 'A'
+          master_item:
+            key: 'modbus.get[tcp://{$PV_NODE_IP}:{$PV_NODE_PORT},1,3,0,52]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.[14]'
+            - type: JAVASCRIPT
+              parameters:
+                - "var v = Number(value); if (v === 32768) throw 'Inversor no disponible'; return (v >= 32768 ? v - 65536 : v) * 0.01;"
+              error_handler: DISCARD_VALUE
+
+        - uuid: 10000000000040008000000000000015
+          name: 'Potencia Total DC (Huawei 32064)'
+          type: DEPENDENT
+          key: pv.power_dc
+          delay: '0'
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: 'W'
+          master_item:
+            key: 'modbus.get[tcp://{$PV_NODE_IP}:{$PV_NODE_PORT},1,3,0,52]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.[15]'
+            - type: JAVASCRIPT
+              parameters:
+                - "var v = Number(value); if (v === 32768) throw 'Inversor no disponible'; return (v >= 32768 ? v - 65536 : v);"
+              error_handler: DISCARD_VALUE
+
+        - uuid: 10000000000040008000000000000016
+          name: 'Voltaje CA Red L/N (Huawei 32066/32069)'
+          type: DEPENDENT
+          key: ac.voltage_a
+          delay: '0'
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: 'V'
+          master_item:
+            key: 'modbus.get[tcp://{$PV_NODE_IP}:{$PV_NODE_PORT},1,3,0,52]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.[16]'
+            - type: JAVASCRIPT
+              parameters:
+                - "var v = Number(value); if (v === 65535) throw 'Inversor no disponible'; return v * 0.1;"
+              error_handler: DISCARD_VALUE
+
+        - uuid: 10000000000040008000000000000017
+          name: 'Corriente CA Fase A (Huawei 32072)'
+          type: DEPENDENT
+          key: ac.current_a
+          delay: '0'
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: 'A'
+          master_item:
+            key: 'modbus.get[tcp://{$PV_NODE_IP}:{$PV_NODE_PORT},1,3,0,52]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.[17]'
+            - type: JAVASCRIPT
+              parameters:
+                - "var v = Number(value); if (v === 32768) throw 'Inversor no disponible'; return (v >= 32768 ? v - 65536 : v) * 0.01;"
+              error_handler: DISCARD_VALUE
+
+        - uuid: 10000000000040008000000000000018
+          name: 'Alarma 1 Huawei (32008)'
+          type: DEPENDENT
+          key: inv.alarm_1
+          delay: '0'
+          history: 90d
+          trends: 365d
+          value_type: UNSIGNED
+          master_item:
+            key: 'modbus.get[tcp://{$PV_NODE_IP}:{$PV_NODE_PORT},1,3,0,52]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.[18]'
+
+        - uuid: 10000000000040008000000000000019
+          name: 'Alarma 2 Huawei (32009)'
+          type: DEPENDENT
+          key: inv.alarm_2
+          delay: '0'
+          history: 90d
+          trends: 365d
+          value_type: UNSIGNED
+          master_item:
+            key: 'modbus.get[tcp://{$PV_NODE_IP}:{$PV_NODE_PORT},1,3,0,52]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.[19]'
+
+        - uuid: 10000000000040008000000000000029
+          name: 'Energía Total Acumulada (Huawei 32106)'
+          type: DEPENDENT
+          key: ac.energy_total
+          delay: '0'
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: 'kWh'
+          master_item:
+            key: 'modbus.get[tcp://{$PV_NODE_IP}:{$PV_NODE_PORT},1,3,0,52]'
+          preprocessing:
+            - type: JAVASCRIPT
+              parameters:
+                - "var a = JSON.parse(value); var tot = (Number(a[29]) * 65536) + Number(a[30]); if (tot === 0) throw 'Sin lectura energia total'; return tot * 0.01;"
+              error_handler: DISCARD_VALUE
+
+        - uuid: 10000000000040008000000000000030
+          name: 'Factor de Potencia CA (Huawei 32084 — IEC Clase B)'
+          type: DEPENDENT
+          key: ac.power_factor
+          delay: '0'
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          master_item:
+            key: 'modbus.get[tcp://{$PV_NODE_IP}:{$PV_NODE_PORT},1,3,0,52]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.[34]'
+            - type: JAVASCRIPT
+              parameters:
+                - "var v = Number(value); if (v === 32768) throw 'PF invalido'; return (v >= 32768 ? v - 65536 : v) * 0.001;"
+              error_handler: DISCARD_VALUE
+
+        # ==============================================================================
+        # 4. PROMEDIOS REALES DE 1 MIN, PR/PR'25°C Y COMPLETITUD (PDU 35..43 — IEC §6.1)
+        # ==============================================================================
+        - uuid: 10000000000040008000000000000031
+          name: 'Irradiancia Solar POA Promedio 1 min (IEC 61724-1)'
+          type: DEPENDENT
+          key: solar.irradiance_1m
+          delay: '0'
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: 'W/m2'
+          master_item:
+            key: 'modbus.get[tcp://{$PV_NODE_IP}:{$PV_NODE_PORT},1,3,0,52]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.[35]'
+            - type: JAVASCRIPT
+              parameters:
+                - "var v = Number(value); if (v === 65535) throw 'Promedio G_POA no listo'; return v * 0.1;"
+              error_handler: DISCARD_VALUE
+
+        - uuid: 10000000000040008000000000000032
+          name: 'Temperatura de Módulo Promedio 1 min (IEC 61724-1)'
+          type: DEPENDENT
+          key: temp.module_1m
+          delay: '0'
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: '°C'
+          master_item:
+            key: 'modbus.get[tcp://{$PV_NODE_IP}:{$PV_NODE_PORT},1,3,0,52]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.[36]'
+            - type: JAVASCRIPT
+              parameters:
+                - "var v = Number(value); if (v === 32768) throw 'Promedio T_mod no listo'; return (v >= 32768 ? v - 65536 : v) * 0.01;"
+              error_handler: DISCARD_VALUE
+
+        - uuid: 10000000000040008000000000000033
+          name: 'Temperatura Ambiente Promedio 1 min (IEC 61724-1)'
+          type: DEPENDENT
+          key: temp.ambient_1m
+          delay: '0'
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: '°C'
+          master_item:
+            key: 'modbus.get[tcp://{$PV_NODE_IP}:{$PV_NODE_PORT},1,3,0,52]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.[37]'
+            - type: JAVASCRIPT
+              parameters:
+                - "var v = Number(value); if (v === 32768) throw 'Promedio T_amb no listo'; return (v >= 32768 ? v - 65536 : v) * 0.01;"
+              error_handler: DISCARD_VALUE
+
+        - uuid: 10000000000040008000000000000034
+          name: 'Potencia Activa CA Promedio 1 min (IEC 61724-1)'
+          type: DEPENDENT
+          key: ac.active_power_1m
+          delay: '0'
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: 'W'
+          master_item:
+            key: 'modbus.get[tcp://{$PV_NODE_IP}:{$PV_NODE_PORT},1,3,0,52]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.[38]'
+            - type: JAVASCRIPT
+              parameters:
+                - "var v = Number(value); if (v === 32768) throw 'Promedio P_AC no listo'; var s = (v >= 32768 ? v - 65536 : v); return s < 0 ? 0 : s;"
+              error_handler: DISCARD_VALUE
+
+        - uuid: 10000000000040008000000000000035
+          name: 'Voltaje CA Red Promedio 1 min (IEC 61724-1)'
+          type: DEPENDENT
+          key: ac.voltage_1m
+          delay: '0'
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: 'V'
+          master_item:
+            key: 'modbus.get[tcp://{$PV_NODE_IP}:{$PV_NODE_PORT},1,3,0,52]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.[39]'
+            - type: JAVASCRIPT
+              parameters:
+                - "var v = Number(value); if (v === 65535) throw 'Promedio V_AC no listo'; return v * 0.1;"
+              error_handler: DISCARD_VALUE
+
+        - uuid: 10000000000040008000000000000036
+          name: 'Corriente CA Promedio 1 min (IEC 61724-1)'
+          type: DEPENDENT
+          key: ac.current_1m
+          delay: '0'
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: 'A'
+          master_item:
+            key: 'modbus.get[tcp://{$PV_NODE_IP}:{$PV_NODE_PORT},1,3,0,52]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.[40]'
+            - type: JAVASCRIPT
+              parameters:
+                - "var v = Number(value); if (v === 32768) throw 'Promedio I_AC no listo'; return (v >= 32768 ? v - 65536 : v) * 0.01;"
+              error_handler: DISCARD_VALUE
+
+        - uuid: 10000000000040008000000000000037
+          name: 'Performance Ratio 1 min (PR — IEC 61724-1)'
+          type: DEPENDENT
+          key: pv.pr_1m
+          delay: '0'
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: '%'
+          master_item:
+            key: 'modbus.get[tcp://{$PV_NODE_IP}:{$PV_NODE_PORT},1,3,0,52]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.[41]'
+            - type: JAVASCRIPT
+              parameters:
+                - "var v = Number(value); if (v === 65535) throw 'PR indefinido (noche)'; return v * 0.01;"
+              error_handler: DISCARD_VALUE
+
+        - uuid: 10000000000040008000000000000038
+          name: 'Performance Ratio Corregido 25 °C (PR_25C — IEC 61724-1)'
+          type: DEPENDENT
+          key: pv.pr25_1m
+          delay: '0'
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: '%'
+          master_item:
+            key: 'modbus.get[tcp://{$PV_NODE_IP}:{$PV_NODE_PORT},1,3,0,52]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.[42]'
+            - type: JAVASCRIPT
+              parameters:
+                - "var v = Number(value); if (v === 65535) throw 'PR25 indefinido (noche)'; return v * 0.01;"
+              error_handler: DISCARD_VALUE
+
+        - uuid: 10000000000040008000000000000039
+          name: 'Completitud de Muestras Válidas 1 min (IEC 61724-1 Cl. 12.2.2)'
+          type: DEPENDENT
+          key: sys.data_completeness
+          delay: '0'
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: '%'
+          master_item:
+            key: 'modbus.get[tcp://{$PV_NODE_IP}:{$PV_NODE_PORT},1,3,0,52]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.[43]'
+            - type: JAVASCRIPT
+              parameters:
+                - "return Number(value) * 0.01;"
+
+        # ==============================================================================
+        # 5. RESILIENCIA Y DIAGNÓSTICO EMBEBIDO FCAPS (PDU 20..28, 31..33)
+        # ==============================================================================
+        - uuid: 10000000000040008000000000000020
+          name: 'Resiliencia: Causa del Último Reset'
+          type: DEPENDENT
+          key: sys.reset_cause
+          delay: '0'
+          history: 90d
+          trends: 365d
+          value_type: UNSIGNED
+          master_item:
+            key: 'modbus.get[tcp://{$PV_NODE_IP}:{$PV_NODE_PORT},1,3,0,52]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.[20]'
+
+        - uuid: 10000000000040008000000000000021
+          name: 'Resiliencia: Reinicios No Planificados'
+          type: DEPENDENT
+          key: sys.unplanned_reboots
+          delay: '0'
+          history: 90d
+          trends: 365d
+          value_type: UNSIGNED
+          master_item:
+            key: 'modbus.get[tcp://{$PV_NODE_IP}:{$PV_NODE_PORT},1,3,0,52]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.[21]'
+
+        - uuid: 10000000000040008000000000000022
+          name: 'Resiliencia: Registros Pendientes en Cola SRAM2'
+          type: DEPENDENT
+          key: sys.sram2_pending
+          delay: '0'
+          history: 90d
+          trends: 365d
+          value_type: UNSIGNED
+          master_item:
+            key: 'modbus.get[tcp://{$PV_NODE_IP}:{$PV_NODE_PORT},1,3,0,52]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.[24]'
+
+        - uuid: 10000000000040008000000000000040
+          name: 'Resiliencia: Registros Perdidos en Cola SRAM2'
+          type: DEPENDENT
+          key: sys.sram2_lost
+          delay: '0'
+          history: 90d
+          trends: 365d
+          value_type: UNSIGNED
+          master_item:
+            key: 'modbus.get[tcp://{$PV_NODE_IP}:{$PV_NODE_PORT},1,3,0,52]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.[25]'
+
+        - uuid: 10000000000040008000000000000041
+          name: 'Resiliencia: Fallos del Bus SPI1'
+          type: DEPENDENT
+          key: sys.spi_errors
+          delay: '0'
+          history: 90d
+          trends: 365d
+          value_type: UNSIGNED
+          master_item:
+            key: 'modbus.get[tcp://{$PV_NODE_IP}:{$PV_NODE_PORT},1,3,0,52]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.[26]'
+
+        - uuid: 10000000000040008000000000000042
+          name: 'Resiliencia: Tiempo Activo del Nodo (Uptime)'
+          type: DEPENDENT
+          key: sys.uptime
+          delay: '0'
+          history: 90d
+          trends: 365d
+          value_type: UNSIGNED
+          units: uptime
+          master_item:
+            key: 'modbus.get[tcp://{$PV_NODE_IP}:{$PV_NODE_PORT},1,3,0,52]'
+          preprocessing:
+            - type: JAVASCRIPT
+              parameters:
+                - "var a = JSON.parse(value); return ((Number(a[27]) * 65536) + Number(a[28])) * 60;"
+
+        - uuid: 10000000000040008000000000000024
+          name: 'Resiliencia: Pila Mínima Libre FreeRTOS'
+          type: DEPENDENT
+          key: sys.stack_min_bytes
+          delay: '0'
+          history: 90d
+          trends: 365d
+          value_type: UNSIGNED
+          units: B
+          master_item:
+            key: 'modbus.get[tcp://{$PV_NODE_IP}:{$PV_NODE_PORT},1,3,0,52]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.[31]'
+
+        - uuid: 10000000000040008000000000000025
+          name: 'Resiliencia: Heap Mínimo Histórico FreeRTOS'
+          type: DEPENDENT
+          key: sys.heap_min_bytes
+          delay: '0'
+          history: 90d
+          trends: 365d
+          value_type: UNSIGNED
+          units: B
+          master_item:
+            key: 'modbus.get[tcp://{$PV_NODE_IP}:{$PV_NODE_PORT},1,3,0,52]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.[32]'
+
+        - uuid: 10000000000040008000000000000026
+          name: 'Inversor: Errores RS-485 Acumulados'
+          type: DEPENDENT
+          key: inv.rs485_errors
+          delay: '0'
+          history: 90d
+          trends: 365d
+          value_type: UNSIGNED
+          master_item:
+            key: 'modbus.get[tcp://{$PV_NODE_IP}:{$PV_NODE_PORT},1,3,0,52]'
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.[33]'
+
+        # ==============================================================================
+        # 6. INGESTA METEOROLÓGICA REMOTA R (IEC 61724-1 CLASE B TABLA 2: GHI, VIENTO, LLUVIA)
+        # ==============================================================================
+        - uuid: 10000000000040008000000000000043
+          name: 'Meteorología Remota Open-Meteo (La Paz — IEC Clase B R)'
+          type: HTTP_AGENT
+          key: meteo.openmeteo.raw
+          delay: 15m
+          history: 7d
+          trends: '0'
+          value_type: TEXT
+          url: 'https://api.open-meteo.com/v1/forecast?latitude={$PV_LAT}&longitude={$PV_LON}&current=shortwave_radiation,wind_speed_10m,precipitation,temperature_2m&wind_speed_unit=ms&timezone=America%2FLa_Paz'
+          timeout: 10s
+          description: 'Fuente remota R admitida por IEC 61724-1:2021 Tabla 2 Clase B para GHI, viento y precipitación.'
+
+        - uuid: 10000000000040008000000000000044
+          name: 'Irradiancia Global Horizontal Remota GHI (Open-Meteo R)'
+          type: DEPENDENT
+          key: meteo.ghi
+          delay: '0'
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: 'W/m2'
+          master_item:
+            key: meteo.openmeteo.raw
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.current.shortwave_radiation'
+              error_handler: DISCARD_VALUE
+
+        - uuid: 10000000000040008000000000000045
+          name: 'Velocidad de Viento Remota (Open-Meteo R)'
+          type: DEPENDENT
+          key: meteo.wind_speed
+          delay: '0'
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: 'm/s'
+          master_item:
+            key: meteo.openmeteo.raw
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.current.wind_speed_10m'
+              error_handler: DISCARD_VALUE
+
+        - uuid: 10000000000040008000000000000046
+          name: 'Precipitación Remota (Open-Meteo R)'
+          type: DEPENDENT
+          key: meteo.precipitation
+          delay: '0'
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: 'mm'
+          master_item:
+            key: meteo.openmeteo.raw
+          preprocessing:
+            - type: JSONPATH
+              parameters:
+                - '$.current.precipitation'
+              error_handler: DISCARD_VALUE
+
+        # ==============================================================================
+        # 7. PARÁMETROS CALCULADOS Y MÉTRICAS DE DESEMPEÑO IEC 61724-1 (CL. 13–15)
+        # ==============================================================================
+        - uuid: 10000000000040008000000000000023
+          name: 'Performance Ratio Instantáneo Seguro (IEC 61724-1)'
+          type: CALCULATED
+          key: pv.pr_instant
+          delay: 1m
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: '%'
+          params: '100 * last(//ac.active_power_1m) / (({$PV_P0_W} * last(//solar.irradiance_1m) / 1000) + 0.0001)'
+          description: 'Con protección contra división por cero nocturna y descarte fuera de rango operativo.'
+          preprocessing:
+            - type: JAVASCRIPT
+              parameters:
+                - "var v = Number(value); if (v <= 0.1 || v > 130) throw 'Fuera de operacion diurna'; return v;"
+              error_handler: DISCARD_VALUE
+
+        - uuid: 10000000000040008000000000000047
+          name: 'Irradiación Solar Integrada 24h H_i (IEC 61724-1 Tabla 7)'
+          type: CALCULATED
+          key: pv.hi_24h
+          delay: 5m
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: 'kWh/m2'
+          params: 'avg(//solar.irradiance_1m,24h) * 0.024'
+          description: 'Irradiación integrada en el plano del arreglo sobre ventana móvil de 24 h (kWh/m2).'
+
+        - uuid: 10000000000040008000000000000048
+          name: 'Rendimiento de Referencia 24h Y_r (IEC 61724-1 Tabla 7)'
+          type: CALCULATED
+          key: pv.yr_24h
+          delay: 5m
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: 'kWh/kW'
+          params: 'avg(//solar.irradiance_1m,24h) * 0.024'
+          description: 'Y_r = H_i / G_STC (horas solares pico equivalentes en 24 h).'
+
+        - uuid: 10000000000040008000000000000049
+          name: 'Rendimiento Final Diario Y_f (IEC 61724-1 Tabla 7)'
+          type: CALCULATED
+          key: pv.yf_daily
+          delay: 5m
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: 'kWh/kW'
+          params: 'last(//ac.energy_today) / ({$PV_P0_W} / 1000)'
+          description: 'Y_f = E_out / P0 (energía AC diaria por kWp nominal instalado).'
+
+        - uuid: 10000000000040008000000000000050
+          name: 'Performance Ratio Energético Integrado 24h (IEC 61724-1 Fórm. 24)'
+          type: CALCULATED
+          key: pv.pr_integrated_24h
+          delay: 5m
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: '%'
+          params: '100 * avg(//ac.active_power_1m,24h) / (({$PV_P0_W} * avg(//solar.irradiance_1m,24h) / 1000) + 0.0001)'
+          description: 'PR ponderado energéticamente sobre 24 h según Fórmula 24 de IEC 61724-1:2021.'
+          preprocessing:
+            - type: JAVASCRIPT
+              parameters:
+                - "var v = Number(value); if (v <= 0.1 || v > 130) throw 'Irradiacion insuficiente'; return v;"
+              error_handler: DISCARD_VALUE
+
+        - uuid: 10000000000040008000000000000051
+          name: 'Eficiencia de Conversión BOS / Inversor (IEC 61724-1 Tabla 7)'
+          type: CALCULATED
+          key: pv.eta_bos
+          delay: 1m
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: '%'
+          params: '100 * last(//ac.active_power_1m) / (last(//pv.power_dc) + 0.0001)'
+          description: 'Eficiencia instantánea CC->CA del inversor Huawei SUN2000-L1.'
+          preprocessing:
+            - type: JAVASCRIPT
+              parameters:
+                - "var v = Number(value); if (v <= 10 || v > 100) throw 'Inversor en espera nocturna'; return v;"
+              error_handler: DISCARD_VALUE
+
+        - uuid: 10000000000040008000000000000052
+          name: 'Disponibilidad Operativa del Nodo 24h (IEC 61724-1 Cl. 15.3)'
+          type: CALCULATED
+          key: sys.availability_24h
+          delay: 5m
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: '%'
+          params: 'avg(//sys.health_status,24h) * 100'
+
+        - uuid: 10000000000040008000000000000053
+          name: 'Irradiación Solar Integrada Mensual 30d H_i (IEC 61724-1 Tabla 7)'
+          type: CALCULATED
+          key: pv.hi_monthly
+          delay: 5m
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: 'kWh/m2'
+          params: 'avg(//solar.irradiance_1m,30d) * 0.72'
+          description: 'Irradiación integrada mensual en el plano del arreglo (30 días = 720 h / 1000).'
+
+        - uuid: 10000000000040008000000000000054
+          name: 'Rendimiento del Arreglo 24h Y_A (IEC 61724-1 Tabla 7)'
+          type: CALCULATED
+          key: pv.ya_24h
+          delay: 5m
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: 'kWh/kW'
+          params: '(avg(//pv.power_dc,24h) * 24) / ({$PV_P0_W} + 0.0001)'
+          description: 'Y_A = E_A / P0 (energía CC del arreglo por kWp instalado en ventana de 24 h).'
+
+        - uuid: 10000000000040008000000000000055
+          name: 'Pérdidas de Captura del Arreglo 24h L_C (IEC 61724-1 Tabla 7)'
+          type: CALCULATED
+          key: pv.lc_24h
+          delay: 5m
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: 'kWh/kW'
+          params: '(avg(//solar.irradiance_1m,24h) * 0.024) - ((avg(//pv.power_dc,24h) * 24) / {$PV_P0_W})'
+          description: 'L_C = Y_r - Y_A (pérdidas térmicas, ópticas, cableado CC y seguimiento MPPT).'
+          preprocessing:
+            - type: JAVASCRIPT
+              parameters:
+                - "var v = Number(value); return v < 0 ? 0 : v;"
+
+        - uuid: 10000000000040008000000000000056
+          name: 'Pérdidas de Balance de Sistema 24h L_BOS (IEC 61724-1 Tabla 7)'
+          type: CALCULATED
+          key: pv.lbos_24h
+          delay: 5m
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: 'kWh/kW'
+          params: '((avg(//pv.power_dc,24h) * 24) / {$PV_P0_W}) - ((avg(//ac.active_power_1m,24h) * 24) / {$PV_P0_W})'
+          description: 'L_BOS = Y_A - Y_f (pérdidas de conversión CC->CA del inversor).'
+          preprocessing:
+            - type: JAVASCRIPT
+              parameters:
+                - "var v = Number(value); return v < 0 ? 0 : v;"
+
+        - uuid: 10000000000040008000000000000057
+          name: 'Performance Ratio Corregido 25 °C Integrado 24h (IEC 61724-1 Fórm. 25-26)'
+          type: CALCULATED
+          key: pv.pr25_integrated_24h
+          delay: 5m
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: '%'
+          params: '100 * avg(//ac.active_power_1m,24h) / (({$PV_P0_W} * (1 + ({$PV_GAMMA} * (avg(//temp.module_1m,24h) - 25))) * avg(//solar.irradiance_1m,24h) / 1000) + 0.0001)'
+          description: 'PR compensado por temperatura a 25 °C usando {$PV_GAMMA} sobre ventana móvil de 24 h.'
+          preprocessing:
+            - type: JAVASCRIPT
+              parameters:
+                - "var v = Number(value); if (v <= 0.1 || v > 130) throw 'Irradiacion insuficiente'; return v;"
+              error_handler: DISCARD_VALUE
+
+        - uuid: 10000000000040008000000000000058
+          name: 'Disponibilidad del Inversor 24h (IEC 61724-1 Cl. 15.3)'
+          type: CALCULATED
+          key: pv.inv_availability_24h
+          delay: 5m
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: '%'
+          params: '100 * count(//inv.alarm_1,24h,"eq","0") / (count(//inv.alarm_1,24h) + 0.0001)'
+          description: 'Porcentaje de intervalos en 24 h sin alarmas activas en el inversor Huawei.'
+
+        - uuid: 10000000000040008000000000000059
+          name: 'PR Filtrado por Disponibilidad 1 min (IEC 61724-1 Cl. 15.3)'
+          type: CALCULATED
+          key: pv.pr_filtered_1m
+          delay: 1m
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: '%'
+          params: 'last(//pv.pr_1m) * last(//sys.health_status) * (1 - (last(//inv.alarm_1) > 0)) * (1 - (last(//inv.alarm_2) > 0))'
+          description: 'Excluye automáticamente intervalos con falla de nodo o alarma activa de inversor (Cl. 15.3).'
+          preprocessing:
+            - type: JAVASCRIPT
+              parameters:
+                - "var v = Number(value); if (v <= 0.1 || v > 130) throw 'Excluido por indisponibilidad Cl. 15.3'; return v;"
+              error_handler: DISCARD_VALUE
+
+  # ==============================================================================
+  # 8. TRIGGERS FCAPS (ITU-T M.3400) + CALIDAD IEC 61724-1
+  # ==============================================================================
+  triggers:
+    - uuid: 20000000000040008000000000000001
+      expression: 'nodata(/Nodo Fotovoltaico STM32L432KC Modbus TCP/modbus.get[tcp://{$PV_NODE_IP}:{$PV_NODE_PORT},1,3,0,52],3m)=1'
+      name: '[FCAPS-Fault] T1: Pérdida de comunicación Modbus TCP con el nodo STM32'
+      priority: DISASTER
+
+    - uuid: 20000000000040008000000000000002
+      expression: 'last(/Nodo Fotovoltaico STM32L432KC Modbus TCP/sys.health_status)<>1'
+      name: '[FCAPS-Fault] T2: Estado de salud anómalo en nodo embebido (I2C/SD/W5500)'
+      priority: HIGH
+      dependencies:
+        - name: '[FCAPS-Fault] T1: Pérdida de comunicación Modbus TCP con el nodo STM32'
+          expression: 'nodata(/Nodo Fotovoltaico STM32L432KC Modbus TCP/modbus.get[tcp://{$PV_NODE_IP}:{$PV_NODE_PORT},1,3,0,52],3m)=1'
+
+    - uuid: 20000000000040008000000000000003
+      expression: 'last(/Nodo Fotovoltaico STM32L432KC Modbus TCP/temp.module_1m)>=65'
+      name: '[FCAPS-Performance] T3: Sobretemperatura crítica en módulo fotovoltaico (>=65 °C)'
+      priority: AVERAGE
+
+    - uuid: 20000000000040008000000000000004
+      expression: 'last(/Nodo Fotovoltaico STM32L432KC Modbus TCP/solar.irradiance_1m)<150 and time()>110000 and time()<150000'
+      name: '[FCAPS-Performance] T4: Caída anómala de irradiancia solar en hora pico'
+      priority: WARNING
+
+    - uuid: 20000000000040008000000000000005
+      expression: '(last(/Nodo Fotovoltaico STM32L432KC Modbus TCP/pv.voltage_pv1)<90 or last(/Nodo Fotovoltaico STM32L432KC Modbus TCP/pv.voltage_pv1)>560) and last(/Nodo Fotovoltaico STM32L432KC Modbus TCP/solar.irradiance_1m)>50'
+      name: '[FCAPS-Fault/Perf] T5: Tensión DC PV1 fuera de rango operativo MPPT (90–560 V diurno)'
+      priority: HIGH
+
+    - uuid: 20000000000040008000000000000006
+      expression: 'last(/Nodo Fotovoltaico STM32L432KC Modbus TCP/ac.active_power_1m)=0 and last(/Nodo Fotovoltaico STM32L432KC Modbus TCP/solar.irradiance_1m)>300'
+      name: '[FCAPS-Fault/Acc] T6: Generación nula de potencia AC con recurso solar disponible (>300 W/m²)'
+      priority: HIGH
+
+    - uuid: 20000000000040008000000000000007
+      expression: 'change(/Nodo Fotovoltaico STM32L432KC Modbus TCP/sys.unplanned_reboots)>0'
+      name: '[FCAPS-Fault] T7: Reinicio no planificado detectado en nodo STM32 (IWDG/BOR/HardFault)'
+      priority: HIGH
+
+    - uuid: 20000000000040008000000000000008
+      expression: 'last(/Nodo Fotovoltaico STM32L432KC Modbus TCP/inv.alarm_1)>0 or last(/Nodo Fotovoltaico STM32L432KC Modbus TCP/inv.alarm_2)>0'
+      name: '[FCAPS-Fault] T8: Alarma activa reportada por el inversor Huawei SUN2000'
+      priority: HIGH
+
+    - uuid: 20000000000040008000000000000009
+      expression: 'avg(/Nodo Fotovoltaico STM32L432KC Modbus TCP/sys.data_completeness,5m)<90'
+      name: '[IEC-61724-1] T9: Completitud de muestras por debajo del 90 % en últimos 5 min'
+      priority: WARNING
+
+    - uuid: 20000000000040008000000000000010
+      expression: 'abs(last(/Nodo Fotovoltaico STM32L432KC Modbus TCP/ac.power_factor))<0.90 and last(/Nodo Fotovoltaico STM32L432KC Modbus TCP/ac.active_power_1m)>200'
+      name: '[IEC-61724-1] T10: Factor de potencia CA por debajo de 0.90 durante generación activa'
+      priority: WARNING
+
+    - uuid: 20000000000040008000000000000011
+      expression: 'bitand(last(/Nodo Fotovoltaico STM32L432KC Modbus TCP/sys.alarms),8192)=8192'
+      name: '[IEC-61724-1] T11: Anomalía de calidad en sensores (rampa física o valor congelado Cl. 12.2.1)'
+      priority: WARNING

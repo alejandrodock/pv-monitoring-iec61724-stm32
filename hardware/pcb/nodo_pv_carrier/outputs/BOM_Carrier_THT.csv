@@ -1,0 +1,31 @@
+﻿Item,Bloque,Cantidad,Designadores,Valor,Footprint_THT,Descripcion,Especificacion_Notas
+1,POWER,1,J_PWR_IN,TMP15512C_IN,TermBlock_1x05_P5.08mm_THT_2mm,Bornera tornillo 5 pines paso 5.08 mm THT,Entrada DC TRACO TMP 15512C (OCP y filtrado internos): 1:-12V | 2:GND | 3:+12V | 4:GND | 5:+5V
+2,POWER,1,C1,470uF/16V,CP_Radial_D8.0mm_P3.50mm_THT_2mm,Capacitor electrolitico 470 uF / 16 V radial THT,"Entrada LDO U1 + reserva hold-up PVD STM32 en +5V (diam. 8 mm, paso 3.5 mm, stock Murillo)"
+3,POWER,1,D1,SS14,D_SMA_SMD_BCu,Diodo Schottky SMD SS14 (o SS34) encapsulado SMA (DO-214AC),"Aislamiento +5V hacia NUCLEO CN4-4 anti-retorno USB (40V 1A/3A, stock Sawers/EPY La Paz)"
+4,POWER,1,J_5V_MCU,JUMPER_5V_MCU,PinHeader_1x02_P2.54mm_THT_2mm,Header macho 1x2 paso 2.54 mm + shunt THT,RETIRAR al programar por USB ST-LINK; INSTALAR en operacion campo
+5,POWER,1,U1,AMS1117-3.3,SOT-223-3_AMS1117_BCu,"Regulador lineal LDO SMD AMS1117-3.3 (800 mA, SOT-223)","Pin1=GND, Pin2/TAB=+3.3V (pad termico ampliado B.Cu), Pin3=+5V; stock Patzitec/Sawers/EPY/Ardunel"
+6,POWER,1,C4,100uF/16V,CP_Radial_D8.0mm_P3.50mm_THT_2mm,Capacitor electrolitico 100 uF / 16 V radial THT,"Salida LDO U1 (+3.3V, obligatorio por estabilidad AMS1117), diam. 8 mm, paso 3.5 mm"
+7,POWER,1,C5,100nF,C_1206_SMD_BCu,Capacitor ceramico SMD 1206 100 nF / 50 V X7R,"Desacoplo HF salida LDO U1 (+3.3V), cara inferior B.Cu (stock Sawers/EPY La Paz)"
+8,POWER,1,R_LED2,470R,R_1206_SMD_BCu,Resistencia SMD 1206 470 Ohm 1% 1/4 W,"Limitadora LED indicador +3.3V (~3 mA), cara inferior B.Cu (stock Sawers/EPY/Ardunel)"
+9,POWER,1,LED2,PWR_3V3,LED_D5.0mm_Green_THT_2mm,LED 5 mm Verde THT (visible al abrir gabinete IP65),Indicador presencia riel +3.3V del LDO externo (Pin1=K a GND)
+10,MCU,1,U2,NUCLEO-L432KC,Module_NUCLEO_L432KC_THT_2mm,2x Headers hembra 1x15 paso 2.54 mm (sep. 15.24 mm) THT,Zocalo para ST NUCLEO-L432KC (UM1956); PA5/PA6/PC14/PC15/+3V3 NC
+11,I2C_OLED,1,J_OLED,OLED_EXT_1x4,TermBlock_1x04_P5.08mm_THT_2mm,Bornera tornillo 4 pines paso 5.08 mm THT (cable a OLED tapa IP65),"ORDEN VERIFICADO: 1:VCC(+3.3V) | 2:GND | 3:SCL(PA9) | 4:SDA(PA10), OLED 0.96 in 0x3C (pull-ups integradas en ADS1115 y OLED)"
+12,ETHERNET,1,U5,USR-ES1_W5500,Module_USR_ES1_W5500_THT_2mm,2x Headers hembra 1x6 paso 2.54 mm (sep. 20.32 mm) THT,"Zocalo modulo USR-ES1 (W5500, WIZ820io); boca RJ45 orientada al borde inferior"
+13,ETHERNET,1,C11,100uF/16V,CP_Radial_D8.0mm_P3.50mm_THT_2mm,Capacitor electrolitico 100 uF / 16 V radial THT,Reserva local de picos TX (>200 mA) junto a USR-ES1 J2-2/J2-3
+14,STORAGE,1,J_SD,microSD_SPI_3V3,Module_microSD_1x06_THT_2mm,Header hembra 1x6 paso 2.54 mm THT (para lector microSD 3.3V),1:CS(PB0) 2:SCK 3:MOSI 4:MISO 5:3V3 6:GND; ranura hacia borde superior
+15,ANALOG,1,U3,ADS1115_0x48,Module_ADS1115_1x10_THT_2mm,Header hembra 1x10 paso 2.54 mm THT (para modulo ADS1115),"ADC 16 bits I2C dir. 0x48 (ADDR=GND, A0=GND ref SP-); VDD=+3.3V"
+16,ANALOG,1,J_PIRA,SP_Lite2,TermBlock_1x03_P5.08mm_THT_2mm,Bornera tornillo 3 pines paso 5.08 mm THT,Piranometro Kipp & Zonen SP Lite2: 1:SP+(AIN1) | 2:SP-(A0/GND) | 3:SHIELD(GND)
+17,ANALOG,1,C14,100nF,C_1206_SMD_BCu,Capacitor ceramico SMD 1206 100 nF / 50 V X7R,"Filtro RF diferencial en entrada de microvoltios SP+ (AIN1) vs SP- (GND), B.Cu"
+18,ANALOG,1,J_TMOD,GTP-SG_Tmod,TermBlock_1x03_P5.08mm_THT_2mm,Bornera tornillo 3 pines paso 5.08 mm THT,Transmisor Greisinger GTP-SG (0..4V): 1:+Uv(+12V) | 2:S+(0..4V) | 3:-Uv(GND)
+19,ANALOG,1,R_TMOD_1,3.3k 1%,R_1206_SMD_BCu,Resistencia SMD 1206 3.3 kOhm 1% 1/4 W (rama superior divisor),"Escala GTP-SG 0..4.00V -> 0..3.0075V en AIN2 (protege ADS1115 aun a 4.6V falla, stock La Paz)"
+20,ANALOG,2,"R_TMOD_2, R_TAMB_2",10k 1%,R_1206_SMD_BCu,Resistencia SMD 1206 10 kOhm 1% 1/4 W (rama inferior divisor),Divisor 10k/(10k+3.3k) = 0.751880 calibrado con GTP_SG_VMAX_V=3.0075f (stock Sawers/EPY/Ardunel)
+21,ANALOG,1,J_TAMB,GTP-SG_Tamb,TermBlock_1x03_P5.08mm_THT_2mm,Bornera tornillo 3 pines paso 5.08 mm THT,Transmisor Greisinger GTP-SG (0..4V): 1:+Uv(+12V) | 2:S+(0..4V) | 3:-Uv(GND)
+22,ANALOG,1,R_TAMB_1,3.3k 1%,R_1206_SMD_BCu,Resistencia SMD 1206 3.3 kOhm 1% 1/4 W (rama superior divisor),"Escala GTP-SG 0..4.00V -> 0..3.0075V en AIN3 (protege ADS1115 aun a 4.6V falla, stock La Paz)"
+23,ANALOG,1,J_UV,UV_AUX_IN,TermBlock_1x02_P5.08mm_THT_2mm,Bornera tornillo 2 pines paso 5.08 mm THT,Entrada analogica auxiliar / UV (PA0 / ADC1_IN5): 1:UV_IN | 2:GND
+24,ANALOG,1,R_UV_PD,10k,R_1206_SMD_BCu,Resistencia SMD 1206 10 kOhm 1% 1/4 W,"Pull-down entrada UV/Aux (evita lectura flotante en PA0), B.Cu (stock Sawers/EPY/Ardunel)"
+25,RS485,1,U4,MAX3485_MOD,Module_MAX3485_Breakout_THT_2mm,2x Headers hembra 1x4 paso 2.54 mm (sep. 40.64 mm) THT + modulo MAX3485,"Modulo TTL-RS485 azul 44x14 mm (ya integra C1, R1-R4, R5/R6=20k y R7=120R)"
+26,RS485,1,D_485_TVS,P6KE6.8CA,Diode_DO15_P12.70mm_THT_2mm,Diodo TVS bidireccional P6KE6.8CA DO-15 THT (opcional si no hay stock),Proteccion transitorios en cable exterior RS-485 (600 W); la placa opera igual si se deja DNP
+27,RS485,1,J_RS485,RS485_SUN2000,TermBlock_1x03_P5.08mm_THT_2mm,Bornera tornillo 3 pines paso 5.08 mm THT,Bus RS-485 inversor Huawei SUN2000-L1: 1:485A | 2:485B | 3:GND_REF
+28,EXPANSION,1,J_EXP_GPIO,EXP_GPIO,PinHeader_1x07_P2.54mm_THT_2mm,Header macho/hembra 1x7 paso 2.54 mm THT,Expansion GPIO: 1:PA3 | 2:PA7 | 3:PA11 | 4:PA12 | 5:3V3 | 6:5V | 7:GND
+29,EXPANSION,1,J_EXP_I2C,EXP_I2C,PinHeader_1x04_P2.54mm_THT_2mm,Header macho/hembra 1x4 paso 2.54 mm THT,Expansion I2C1: 1:3V3 | 2:GND | 3:SCL(PA9) | 4:SDA(PA10)
+30,EXPANSION,1,J_EXP_PWR,EXP_PWR_+-12V,TermBlock_1x03_P5.08mm_THT_2mm,Bornera tornillo 3 pines paso 5.08 mm THT,Expansion alimentacion bipolar: 1:+12V | 2:GND | 3:-12V

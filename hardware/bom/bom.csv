@@ -1,0 +1,13 @@
+Item,Categoria,Componente,Modelo_Especificacion,Cantidad,Costo_Unit_USD_Ref,Subtotal_USD_Ref,Observacion
+1,Procesamiento,Placa de desarrollo ARM Cortex-M4F,STMicroelectronics NUCLEO-L432KC (STM32L432KCU6 80 MHz),1,15.00,15.00,MCU principal con ST-LINK VCP y cristal LSE 32.768 kHz
+2,Adquisicion_Analogica,Conversor ADC Delta-Sigma 16 bits I2C,Texas Instruments ADS1115 (modulo 3.3V direccion 0x48),1,5.00,5.00,AIN0-AIN1 diferencial SP Lite2; AIN2/AIN3 single-ended GTP-SG
+3,Comunicaciones_Ethernet,Controlador Ethernet 10/100 SPI por hardware,WIZnet W5500 (modulo USR-ES1 formato WIZ820io 3.3V),1,8.00,8.00,Modbus TCP puerto 502 + SNTP UDP puerto 123 (boca RJ45 al borde inferior)
+4,Comunicaciones_RS485,Transceptor RS-485 Half-Duplex 3.3V,Modulo TTL-RS485 MAX3485 3.3V (44x14 mm con R7=120 Ohm) + TVS P6KE6.8CA,1,3.50,3.50,Enlace Modbus RTU 9600 8N1 con Huawei SUN2000-L1 protegido contra transitorios
+5,Almacenamiento,Modulo lector microSD SPI 3.3V + Tarjeta Industrial,Modulo SPI 3.3V + microSD 16 GB Industrial Class 10,1,12.00,12.00,Respaldo local diario PVYYMMDD.CSV (FatFs R0.15a)
+6,Sensor_Irradiancia,Piranometro de fotodiodo de silicio Clase C ISO 9060,Kipp & Zonen SP Lite2 (S = 65.3 uV/(W/m2) IP67),1,420.00,420.00,Sensor de irradiancia POA alineado a IEC 61724-1 Clase B (provisto/planta)
+7,Sensor_Temperatura,Sondas RTD PT100 DIN IEC 60751 (modulo y ambiente),PT100 Clase A 3 hilos con cable blindado,2,18.00,36.00,1 para cara posterior de modulo FV y 1 para temperatura ambiente
+8,Acondicionamiento_Termico,Transmisores lineales de temperatura PT100,Greisinger GTP-SG (carril DIN salida analogica lineal alimentacion +12V),2,65.00,130.00,Acondicionamiento industrial para PT100 modulo y ambiente alimentados desde TMP 15512C
+9,Alimentacion_Industrial,Fuente conmutada industrial triple salida + LDO 3.3V,TRACO POWER TMP 15512C (85-264 VAC -> +5V/2A +/-12V/200mA) + AMS1117-3.3 SOT-223,1,35.00,35.00,Montaje en chasis con bornera a tornillo; LDO SMD dedicado +3.3V aislado de NUCLEO
+10,Carrier_PCB_y_Gabinete,PCB Carrier Non-PTH + Gabinete IP65 + Prensaestopas + OLED,PCB FR4 125x90mm (31 comp.: 10 SMD La Paz + 21 THT/borneras) + Caja IP65 255x200x100mm + 7 prensaestopas + OLED 0.96 I2C,1,30.00,30.00,Detalle en hardware/pcb/nodo_pv_carrier/outputs/BOM_Carrier_THT.csv; proteccion UV/polvo/granizo La Paz
+11,Servidor_OnPremise,Host servidor local (reutilizado o Mini-PC),PC/Mini-PC x86_64 8 GB RAM SSD 256 GB (Docker WSL2/Linux),1,180.00,180.00,Ejecuta stack de 6 contenedores (PostgreSQL Zabbix 6.4 Grafana modbus-writer)
+12,Software,Licenciamiento de software (Firmware + Backend + Frontend),GCC ARM + FreeRTOS + FatFs + Docker + PostgreSQL + Zabbix 6.4 + Grafana + FastAPI,1,0.00,0.00,100% codigo abierto (USD 0 en licencias recurrentes)

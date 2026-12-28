@@ -1,0 +1,195 @@
+﻿services:
+  # 1. Base de Datos (PostgreSQL 15) — Almacenamiento persistente en volumen nativo de WSL2
+  db:
+    image: postgres:15-alpine
+    container_name: zabbix-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-zabbix}
+      POSTGRES_USER: ${POSTGRES_USER:-zabbix}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      TZ: America/La_Paz
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    networks:
+      - zabbix-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-zabbix} -d ${POSTGRES_DB:-zabbix}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # 2. Zabbix Server 6.4 — Motor de monitoreo IEC 61724-1 Clase B y evaluación FCAPS (ITU-T M.3400)
+  zabbix-server:
+    image: zabbix/zabbix-server-pgsql:alpine-6.4-latest
+    container_name: zabbix-server
+    restart: unless-stopped
+    ports:
+      - "10051:10051"
+    environment:
+      DB_SERVER_HOST: db
+      POSTGRES_DB: ${POSTGRES_DB:-zabbix}
+      POSTGRES_USER: ${POSTGRES_USER:-zabbix}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      ZBX_JAVAGATEWAY_ENABLE: "false"
+      ZBX_TIMEOUT: 15
+      TZ: America/La_Paz
+    networks:
+      - zabbix-net
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # 3. Zabbix Web Interface (Nginx + PHP) — Consola de administración y API JSON-RPC
+  zabbix-web:
+    image: zabbix/zabbix-web-nginx-pgsql:alpine-6.4-latest
+    container_name: zabbix-web-ui
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      DB_SERVER_HOST: db
+      POSTGRES_DB: ${POSTGRES_DB:-zabbix}
+      POSTGRES_USER: ${POSTGRES_USER:-zabbix}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      ZBX_SERVER_HOST: zabbix-server
+      PHP_TZ: America/La_Paz
+    networks:
+      - zabbix-net
+    depends_on:
+      db:
+        condition: service_healthy
+      zabbix-server:
+        condition: service_started
+
+  # 4. Zabbix Agent 2 (Go) — Recolector activo con plugin nativo Modbus TCP
+  zabbix-agent2:
+    image: zabbix/zabbix-agent2:alpine-6.4-latest
+    container_name: zabbix-agent2
+    restart: unless-stopped
+    ports:
+      - "10050:10050"
+    environment:
+      ZBX_HOSTNAME: "Nodo_Fotovoltaico_STM32"
+      ZBX_SERVER_HOST: zabbix-server
+      ZBX_TIMEOUT: 15
+      ZBX_PLUGINS_MODBUS_TIMEOUT: 15
+      TZ: America/La_Paz
+    networks:
+      - zabbix-net
+    depends_on:
+      zabbix-server:
+        condition: service_started
+
+  # 5. Grafana — Analítica visual auto-aprovisionada (datasource Zabbix + dashboard IEC 61724-1)
+  grafana:
+    image: grafana/grafana:12.0.2
+    container_name: grafana-ui
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=${GF_SECURITY_ADMIN_USER:-admin_umsa}
+      - GF_SECURITY_ADMIN_PASSWORD=${GF_SECURITY_ADMIN_PASSWORD:?Set GF_SECURITY_ADMIN_PASSWORD in .env}
+      - GF_INSTALL_PLUGINS=alexanderzobnin-zabbix-app
+      - GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS=alexanderzobnin-zabbix-datasource
+      - GF_USERS_DEFAULT_THEME=dark
+      - GF_DEFAULT_TIMEZONE=America/La_Paz
+      - GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH=/var/lib/grafana/dashboards/dashboard_pv_umsa.json
+      - TZ=America/La_Paz
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ../grafana/datasources:/etc/grafana/provisioning/datasources:ro
+      - ../grafana/provisioning/plugins:/etc/grafana/provisioning/plugins:ro
+      - ../grafana/provisioning/dashboards.yaml:/etc/grafana/provisioning/dashboards/dashboards.yaml:ro
+      - ../grafana/dashboards:/var/lib/grafana/dashboards:ro
+    networks:
+      - zabbix-net
+    depends_on:
+      zabbix-web:
+        condition: service_started
+
+  # 6. Modbus-Writer (FastAPI) — Microservicio autenticado de reinicio remoto FC06 (0x0064 = 0xDEAD)
+  modbus-writer:
+    build: ../modbus-writer
+    container_name: modbus-writer
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      PV_NODE_IP: ${PV_NODE_IP:-192.168.0.50}
+      PV_NODE_PORT: ${PV_NODE_PORT:-502}
+      MODBUS_WRITER_API_KEY: ${MODBUS_WRITER_API_KEY:?Set MODBUS_WRITER_API_KEY in .env}
+      MODBUS_WRITER_CORS_ORIGINS: ${MODBUS_WRITER_CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+      TZ: America/La_Paz
+    networks:
+      - zabbix-net
+
+  # 7. Simulador Modbus TCP del nodo NUCLEO-L432KC + Huawei SUN2000-L1 (perfil opcional "sim")
+  #    Activar con: docker compose --profile sim up -d
+  pv-simulator:
+    image: python:3.12-alpine
+    container_name: pv-simulator
+    profiles: ["sim"]
+    restart: unless-stopped
+    command: ["python3", "-u", "/app/simulador_nodo_pv.py", "--host", "0.0.0.0", "--port", "502", "--daytime-demo"]
+    ports:
+      - "1502:502"
+    volumes:
+      - ../scripts/simulador_nodo_pv.py:/app/simulador_nodo_pv.py:ro
+    environment:
+      TZ: America/La_Paz
+    networks:
+      - zabbix-net
+
+  # 8. Servidor NTP local Chrony (IEC 61724-1 Cl. 6.2 — sincronización SNTP para el STM32 en LAN)
+  #    Activar con: docker compose --profile prod up -d
+  ntp:
+    image: cturra/ntp:latest
+    container_name: pv-ntp-chrony
+    profiles: ["prod"]
+    restart: unless-stopped
+    ports:
+      - "${NTP_HOST_PORT:-123}:123/udp"
+    environment:
+      NTP_SERVERS: ${NTP_SERVERS:-bo.pool.ntp.org,time.google.com,pool.ntp.org}
+      ENABLE_NTS: "false"
+      LOG_LEVEL: "0"
+      TZ: America/La_Paz
+    networks:
+      - zabbix-net
+
+  # 9. Respaldo automático diario de PostgreSQL con retención de 14 días (perfil "prod")
+  db-backup:
+    image: postgres:15-alpine
+    container_name: zabbix-db-backup
+    profiles: ["prod"]
+    restart: unless-stopped
+    environment:
+      PGHOST: db
+      PGDATABASE: ${POSTGRES_DB:-zabbix}
+      PGUSER: ${POSTGRES_USER:-zabbix}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      TZ: America/La_Paz
+    volumes:
+      - pg_backups:/backups
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - "while true; do pg_dump -Fc -f /backups/zabbix_$(date +%Y%m%d_%H%M).dump && find /backups -name '*.dump' -mtime +14 -delete; sleep 86400; done"
+    networks:
+      - zabbix-net
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pg_data:
+    driver: local
+  grafana_data:
+    driver: local
+  pg_backups:
+    driver: local
+
+networks:
+  zabbix-net:
+    driver: bridge

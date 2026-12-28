@@ -1,0 +1,1875 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "description": "Supervisión Fotovoltaica Industrial IEC 61724-1:2021 Clase B + ITU-T M.3400 FCAPS — Planta UMSA 1.94 kWp (4 x 485 Wp), Huawei SUN2000-L1, SP Lite2, 2x PT100 GTP-SG, NUCLEO-L432KC",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "external link",
+      "includeVars": false,
+      "keepTime": false,
+      "tags": [],
+      "targetBlank": true,
+      "title": "Consola Zabbix FCAPS (:8080)",
+      "type": "link",
+      "url": "http://localhost:8080"
+    },
+    {
+      "asDropdown": false,
+      "icon": "bolt",
+      "includeVars": false,
+      "keepTime": false,
+      "tags": [],
+      "targetBlank": true,
+      "title": "API Reinicio Remoto FC06 (:5000/docs)",
+      "type": "link",
+      "url": "http://localhost:5000/docs"
+    }
+  ],
+  "panels": [
+    {
+      "id": 100,
+      "type": "row",
+      "title": "1. Resumen Operativo e Indicadores IEC 61724-1 Clase B (Promedios 1 min)",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "collapsed": false
+    },
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Irradiancia POA (1 min)",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 1
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "Zabbix"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "0",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "item": {
+            "filter": "Irradiancia Solar POA Promedio 1 min (IEC 61724-1)"
+          }
+        }
+      ],
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Wm2",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "dark-blue",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 200
+              },
+              {
+                "color": "orange",
+                "value": 800
+              },
+              {
+                "color": "red",
+                "value": 1200
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Potencia Activa CA (1 min)",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 4,
+        "y": 1
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "Zabbix"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "0",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "item": {
+            "filter": "Potencia Activa CA Promedio 1 min (IEC 61724-1)"
+          }
+        }
+      ],
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "watt",
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "semi-dark-blue",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 50
+              },
+              {
+                "color": "super-light-green",
+                "value": 1000
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Energía Diaria (E_today)",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 8,
+        "y": 1
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "Zabbix"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "0",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "item": {
+            "filter": "Energía Diaria Generada (Huawei 32114)"
+          }
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kwatth",
+          "decimals": 2,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "light-green"
+          }
+        }
+      }
+    },
+    {
+      "id": 4,
+      "type": "gauge",
+      "title": "PR (1 min) y PR'25°C",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 12,
+        "y": 1
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "Zabbix"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "0",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "item": {
+            "filter": "Performance Ratio 1 min (PR — IEC 61724-1)"
+          }
+        },
+        {
+          "refId": "B",
+          "queryType": "0",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "item": {
+            "filter": "Performance Ratio Corregido 25 °C (PR_25C — IEC 61724-1)"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 110,
+          "decimals": 1,
+          "noValue": "Noche / G < 50 W/m²",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 65
+              },
+              {
+                "color": "green",
+                "value": 75
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Performance Ratio 1 min (PR — IEC 61724-1)"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "PR (1 min)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Performance Ratio Corregido 25 °C (PR_25C — IEC 61724-1)"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "PR'25°C"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Factor de Potencia (λ)",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 16,
+        "y": 1
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "Zabbix"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "0",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "item": {
+            "filter": "Factor de Potencia CA (Huawei 32084 — IEC Clase B)"
+          }
+        }
+      ],
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 3,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0.9
+              },
+              {
+                "color": "green",
+                "value": 0.95
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Salud STM32 / Completitud",
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 20,
+        "y": 1
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "Zabbix"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "0",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "item": {
+            "filter": "Salud del Nodo Embebido"
+          }
+        },
+        {
+          "refId": "B",
+          "queryType": "0",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "item": {
+            "filter": "Completitud de Muestras Válidas 1 min (IEC 61724-1 Cl. 12.2.2)"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 1
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Salud del Nodo Embebido"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Salud"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "FALLA",
+                        "color": "red"
+                      },
+                      "1": {
+                        "text": "OK",
+                        "color": "green"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Completitud de Muestras Válidas 1 min (IEC 61724-1 Cl. 12.2.2)"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Completitud"
+              },
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 90
+                    },
+                    {
+                      "color": "green",
+                      "value": 98
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 12,
+      "type": "stat",
+      "title": "PR 24h / PR'25°C 24h (Fórm. 24-26)",
+      "gridPos": {
+        "h": 3,
+        "w": 4,
+        "x": 0,
+        "y": 5
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "Zabbix"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "0",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "item": {
+            "filter": "Performance Ratio Energético Integrado 24h (IEC 61724-1 Fórm. 24)"
+          }
+        },
+        {
+          "refId": "B",
+          "queryType": "0",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "item": {
+            "filter": "Performance Ratio Corregido 25 °C Integrado 24h (IEC 61724-1 Fórm. 25-26)"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 65
+              },
+              {
+                "color": "green",
+                "value": 75
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Performance Ratio Energético Integrado 24h (IEC 61724-1 Fórm. 24)"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "PR 24h"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Performance Ratio Corregido 25 °C Integrado 24h (IEC 61724-1 Fórm. 25-26)"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "PR'25°C 24h"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 13,
+      "type": "stat",
+      "title": "Irradiación H_i (24h / 30d)",
+      "gridPos": {
+        "h": 3,
+        "w": 4,
+        "x": 4,
+        "y": 5
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "Zabbix"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "0",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "item": {
+            "filter": "Irradiación Solar Integrada 24h H_i (IEC 61724-1 Tabla 7)"
+          }
+        },
+        {
+          "refId": "B",
+          "queryType": "0",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "item": {
+            "filter": "Irradiación Solar Integrada Mensual 30d H_i (IEC 61724-1 Tabla 7)"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kWh/m²",
+          "decimals": 2,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "orange"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Irradiación Solar Integrada 24h H_i (IEC 61724-1 Tabla 7)"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "H_i 24h"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Irradiación Solar Integrada Mensual 30d H_i (IEC 61724-1 Tabla 7)"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "H_i 30d"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 14,
+      "type": "stat",
+      "title": "Rendimientos Y_r / Y_A / Y_f",
+      "gridPos": {
+        "h": 3,
+        "w": 4,
+        "x": 8,
+        "y": 5
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "Zabbix"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "0",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "item": {
+            "filter": "Rendimiento de Referencia 24h Y_r (IEC 61724-1 Tabla 7)"
+          }
+        },
+        {
+          "refId": "B",
+          "queryType": "0",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "item": {
+            "filter": "Rendimiento del Arreglo 24h Y_A (IEC 61724-1 Tabla 7)"
+          }
+        },
+        {
+          "refId": "C",
+          "queryType": "0",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "item": {
+            "filter": "Rendimiento Final Diario Y_f (IEC 61724-1 Tabla 7)"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kWh/kW",
+          "decimals": 2,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Rendimiento de Referencia 24h Y_r (IEC 61724-1 Tabla 7)"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Y_r"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Rendimiento del Arreglo 24h Y_A (IEC 61724-1 Tabla 7)"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Y_A"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Rendimiento Final Diario Y_f (IEC 61724-1 Tabla 7)"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Y_f"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 15,
+      "type": "stat",
+      "title": "Pérdidas L_C / L_BOS y η_BOS",
+      "gridPos": {
+        "h": 3,
+        "w": 4,
+        "x": 12,
+        "y": 5
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "Zabbix"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "0",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "item": {
+            "filter": "Pérdidas de Captura del Arreglo 24h L_C (IEC 61724-1 Tabla 7)"
+          }
+        },
+        {
+          "refId": "B",
+          "queryType": "0",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "item": {
+            "filter": "Pérdidas de Balance de Sistema 24h L_BOS (IEC 61724-1 Tabla 7)"
+          }
+        },
+        {
+          "refId": "C",
+          "queryType": "0",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "item": {
+            "filter": "Eficiencia de Conversión BOS / Inversor (IEC 61724-1 Tabla 7)"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 2
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Pérdidas de Captura del Arreglo 24h L_C (IEC 61724-1 Tabla 7)"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "L_C"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Pérdidas de Balance de Sistema 24h L_BOS (IEC 61724-1 Tabla 7)"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "L_BOS"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Eficiencia de Conversión BOS / Inversor (IEC 61724-1 Tabla 7)"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "η_BOS"
+              },
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 90
+                    },
+                    {
+                      "color": "green",
+                      "value": 94
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 16,
+      "type": "stat",
+      "title": "Energía Total (E_total)",
+      "gridPos": {
+        "h": 3,
+        "w": 4,
+        "x": 16,
+        "y": 5
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "Zabbix"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "0",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "item": {
+            "filter": "Energía Total Acumulada (Huawei 32106)"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "kwatth",
+          "decimals": 1,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        }
+      }
+    },
+    {
+      "id": 17,
+      "type": "stat",
+      "title": "Disponibilidad Nodo / Inversor (Cl. 15.3)",
+      "gridPos": {
+        "h": 3,
+        "w": 4,
+        "x": 20,
+        "y": 5
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "Zabbix"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "0",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "item": {
+            "filter": "Disponibilidad Operativa del Nodo 24h (IEC 61724-1 Cl. 15.3)"
+          }
+        },
+        {
+          "refId": "B",
+          "queryType": "0",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "item": {
+            "filter": "Disponibilidad del Inversor 24h (IEC 61724-1 Cl. 15.3)"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 95
+              },
+              {
+                "color": "green",
+                "value": 99
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Disponibilidad Operativa del Nodo 24h (IEC 61724-1 Cl. 15.3)"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Nodo"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Disponibilidad del Inversor 24h (IEC 61724-1 Cl. 15.3)"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Inversor"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 101,
+      "type": "row",
+      "title": "2. Recurso Solar, Generación Eléctrica y Comportamiento Térmico",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 8
+      },
+      "collapsed": false
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Correlación Solar-Eléctrica: G_POA (W/m²), GHI Remota (W/m²), P_DC (W) y P_AC (W)",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 9
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "Zabbix"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "0",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "item": {
+            "filter": "Irradiancia Solar POA Promedio 1 min (IEC 61724-1)"
+          }
+        },
+        {
+          "refId": "B",
+          "queryType": "0",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "item": {
+            "filter": "Irradiancia Global Horizontal Remota GHI (Open-Meteo R)"
+          }
+        },
+        {
+          "refId": "C",
+          "queryType": "0",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "item": {
+            "filter": "Potencia Total DC (Huawei 32064)"
+          }
+        },
+        {
+          "refId": "D",
+          "queryType": "0",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "item": {
+            "filter": "Potencia Activa CA Promedio 1 min (IEC 61724-1)"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "fillOpacity": 12,
+            "lineWidth": 2,
+            "spanNulls": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/Irradiancia/"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "Wm2"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "left"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "Irradiancia (W/m²)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/Potencia/"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "watt"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "Potencia (W)"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Perfil Térmico: Módulo T_mod, Ambiente T_amb e Inversor Huawei (°C)",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 9
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "Zabbix"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "0",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "item": {
+            "filter": "Temperatura de Módulo Promedio 1 min (IEC 61724-1)"
+          }
+        },
+        {
+          "refId": "B",
+          "queryType": "0",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "item": {
+            "filter": "Temperatura Ambiente Promedio 1 min (IEC 61724-1)"
+          }
+        },
+        {
+          "refId": "C",
+          "queryType": "0",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "item": {
+            "filter": "Temperatura Interna del Inversor (Huawei 32087)"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "custom": {
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "spanNulls": true
+          }
+        }
+      }
+    },
+    {
+      "id": 18,
+      "type": "timeseries",
+      "title": "Evolución de Performance Ratio: PR (1 min), PR Filtrado (Cl. 15.3) y PR'25°C (%)",
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 17
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "Zabbix"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "0",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "item": {
+            "filter": "Performance Ratio 1 min (PR — IEC 61724-1)"
+          }
+        },
+        {
+          "refId": "B",
+          "queryType": "0",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "item": {
+            "filter": "PR Filtrado por Disponibilidad 1 min (IEC 61724-1 Cl. 15.3)"
+          }
+        },
+        {
+          "refId": "C",
+          "queryType": "0",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "item": {
+            "filter": "Performance Ratio Corregido 25 °C (PR_25C — IEC 61724-1)"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 115,
+          "custom": {
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "spanNulls": false
+          }
+        }
+      }
+    },
+    {
+      "id": 19,
+      "type": "timeseries",
+      "title": "Meteorología Remota R (Open-Meteo La Paz — IEC 61724-1 Tabla 2): Viento y Precipitación",
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 17
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "Zabbix"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "0",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "item": {
+            "filter": "Velocidad de Viento Remota (Open-Meteo R)"
+          }
+        },
+        {
+          "refId": "B",
+          "queryType": "0",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "item": {
+            "filter": "Precipitación Remota (Open-Meteo R)"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "fillOpacity": 15,
+            "lineWidth": 2,
+            "spanNulls": true
+          }
+        }
+      }
+    },
+    {
+      "id": 102,
+      "type": "row",
+      "title": "3. Calidad Eléctrica Huawei SUN2000-L1 y Gestión de Fallas FCAPS",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 24
+      },
+      "collapsed": false
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Variables Eléctricas DC (PV1) y Red CA (V_AC, I_AC, Frecuencia)",
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 25
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "Zabbix"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "0",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "item": {
+            "filter": "Voltaje DC Cadena PV1 (Huawei 32016)"
+          }
+        },
+        {
+          "refId": "B",
+          "queryType": "0",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "item": {
+            "filter": "Voltaje CA Red Promedio 1 min (IEC 61724-1)"
+          }
+        },
+        {
+          "refId": "C",
+          "queryType": "0",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "item": {
+            "filter": "Corriente DC Cadena PV1 (Huawei 32017)"
+          }
+        },
+        {
+          "refId": "D",
+          "queryType": "0",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "item": {
+            "filter": "Corriente CA Promedio 1 min (IEC 61724-1)"
+          }
+        },
+        {
+          "refId": "E",
+          "queryType": "0",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "item": {
+            "filter": "Frecuencia de Red CA (Huawei 32085)"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 2,
+            "spanNulls": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/Voltaje/"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "volt"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "left"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "Tensión (V)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/Corriente/"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "amp"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "Corriente (A)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/Frecuencia/"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "hertz"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 10,
+      "type": "alexanderzobnin-zabbix-triggers-panel",
+      "title": "Gestión de Fallas y Alertas FCAPS (ITU-T M.3400 / IEC 61724-1)",
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 25
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "Zabbix"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "5",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "proxy": {
+            "filter": ""
+          },
+          "trigger": {
+            "filter": ""
+          },
+          "tags": {
+            "filter": ""
+          },
+          "options": {
+            "showDisabledItems": false,
+            "skipEmptyValues": false,
+            "disableDataAlignment": false,
+            "useZabbixValueMapping": false
+          }
+        }
+      ],
+      "options": {
+        "schemaVersion": 8,
+        "showProblems": "problems",
+        "hostField": true,
+        "hostTechNameField": false,
+        "hostGroups": false,
+        "hostProxy": false,
+        "statusField": true,
+        "statusIcon": false,
+        "severityField": true,
+        "lastChangeField": true,
+        "ageField": true,
+        "infoField": true,
+        "descriptionField": true,
+        "descriptionAtNewLine": false,
+        "ackField": true,
+        "opdataField": false,
+        "showTags": false,
+        "sortProblems": "lastchange",
+        "problemTimeline": true,
+        "highlightBackground": false,
+        "highlightNewEvents": true,
+        "highlightNewerThan": "1h",
+        "markAckEvents": false,
+        "okEventColor": "rgba(56, 189, 113, 0.9)",
+        "ackEventColor": "rgba(56, 219, 156, 0.9)",
+        "customLastChangeFormat": false,
+        "lastChangeFormat": "",
+        "resizedColumns": [],
+        "layout": "table",
+        "pageSize": 10,
+        "fontSize": "100%"
+      }
+    },
+    {
+      "id": 103,
+      "type": "row",
+      "title": "4. Telemetría de Resiliencia Embebida (FreeRTOS, SRAM2, Bus RS-485)",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 32
+      },
+      "collapsed": false
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Memoria FreeRTOS (Pila Mín., Heap Mín.), Cola SRAM2 y Errores RS-485",
+      "gridPos": {
+        "h": 6,
+        "w": 18,
+        "x": 0,
+        "y": 33
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "Zabbix"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "0",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "item": {
+            "filter": "Resiliencia: Pila Mínima Libre FreeRTOS"
+          }
+        },
+        {
+          "refId": "B",
+          "queryType": "0",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "item": {
+            "filter": "Resiliencia: Heap Mínimo Histórico FreeRTOS"
+          }
+        },
+        {
+          "refId": "C",
+          "queryType": "0",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "item": {
+            "filter": "Resiliencia: Registros Pendientes en Cola SRAM2"
+          }
+        },
+        {
+          "refId": "D",
+          "queryType": "0",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "item": {
+            "filter": "Inversor: Errores RS-485 Acumulados"
+          }
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "type": "stat",
+      "title": "Uptime / Reinicios / Cola SRAM2",
+      "gridPos": {
+        "h": 6,
+        "w": 6,
+        "x": 18,
+        "y": 33
+      },
+      "datasource": {
+        "type": "alexanderzobnin-zabbix-datasource",
+        "uid": "Zabbix"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "0",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "item": {
+            "filter": "Resiliencia: Tiempo Activo del Nodo (Uptime)"
+          }
+        },
+        {
+          "refId": "B",
+          "queryType": "0",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "item": {
+            "filter": "Resiliencia: Reinicios No Planificados"
+          }
+        },
+        {
+          "refId": "C",
+          "queryType": "0",
+          "group": {
+            "filter": "Planta Fotovoltaica UMSA"
+          },
+          "host": {
+            "filter": "Nodo Fotovoltaico STM32L432KC (UMSA 1.94 kWp)"
+          },
+          "item": {
+            "filter": "Resiliencia: Registros Pendientes en Cola SRAM2"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Resiliencia: Tiempo Activo del Nodo (Uptime)"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Uptime"
+              },
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "light-blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Resiliencia: Reinicios No Planificados"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Reinicios"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "red",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Resiliencia: Registros Pendientes en Cola SRAM2"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Cola SRAM2"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 1
+                    },
+                    {
+                      "color": "red",
+                      "value": 100
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": [
+    "umsa",
+    "fotovoltaico",
+    "iec-61724-1",
+    "clase-b",
+    "fcaps",
+    "stm32l432kc"
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "P0_W",
+        "label": "Potencia Nominal DC (Wp)",
+        "type": "constant",
+        "query": "1940",
+        "current": {
+          "text": "1940",
+          "value": "1940"
+        }
+      },
+      {
+        "name": "GAMMA",
+        "label": "Coef. Térmico (1/°C)",
+        "type": "constant",
+        "query": "-0.0035",
+        "current": {
+          "text": "-0.0035",
+          "value": "-0.0035"
+        }
+      }
+    ]
+  },
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "timezone": "America/La_Paz",
+  "title": "Monitoreo Fotovoltaico UMSA — 1.94 kWp (IEC 61724-1 Clase B / FCAPS)",
+  "uid": "umsa-pv-194kwp",
+  "version": 4
+}

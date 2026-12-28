@@ -1,0 +1,14 @@
+{
+    "cmake.useCMakePresets": "always",
+    "cmake.configureOnOpen": true,
+    "clangd.arguments": [
+        "--compile-commands-dir=${workspaceFolder}/build/Debug",
+        "--query-driver=**/arm-none-eabi-gcc*",
+        "--background-index",
+        "--header-insertion=never"
+    ],
+    "files.associations": {
+        "*.ld": "plaintext",
+        "*.s": "asm"
+    }
+}

@@ -1,0 +1,2 @@
+# Mark vendored third-party STM32/FreeRTOS libraries so GitHub language stats reflect project code
+firmware/lib/** linguist-vendored

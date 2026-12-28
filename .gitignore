@@ -1,0 +1,78 @@
+# ========================
+# Proyecto de Monitoreo PV
+# .gitignore
+# ========================
+
+# --- Compilación y binarios ---
+*.o
+*.obj
+*.elf
+*.bin
+*.hex
+*.map
+*.d
+*.lst
+build/
+.pio/
+.pioenvs/
+.piolibdeps/
+
+# --- IDEs y Editores ---
+.vscode/
+!firmware/.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.sublime-project
+*.sublime-workspace
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+Desktop.ini
+ehthumbs.db
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+*.egg
+.venv/
+venv/
+env/
+.env
+
+# --- Node.js (si aplica) ---
+node_modules/
+npm-debug.log*
+
+# --- Docker ---
+docker-compose.override.yml
+
+# --- Datos grandes ---
+datasets/raw/*.csv
+datasets/raw/*.dat
+datasets/processed/*.csv
+!datasets/raw/README.md
+!datasets/processed/README.md
+
+# --- Archivos de configuración sensibles ---
+config/environments/prod/
+*.secret
+*.key
+*.pem
+
+# --- Jupyter ---
+.ipynb_checkpoints/
+
+# --- Logs ---
+*.log
+logs/
+
+# --- Archivos temporales ---
+*.tmp
+*.bak
+*.backup

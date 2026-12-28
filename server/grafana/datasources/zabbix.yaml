@@ -1,0 +1,20 @@
+﻿apiVersion: 1
+
+datasources:
+  - name: Zabbix
+    uid: Zabbix
+    type: alexanderzobnin-zabbix-datasource
+    access: proxy
+    url: http://zabbix-web-ui:8080/api_jsonrpc.php
+    isDefault: true
+    editable: true
+    jsonData:
+      authType: userLogin
+      username: Admin
+      trends: true
+      trendsFrom: 7d
+      trendsRange: 4d
+      cacheTTL: 1m
+      timeout: 30
+    secureJsonData:
+      password: ${ZABBIX_API_PASSWORD}

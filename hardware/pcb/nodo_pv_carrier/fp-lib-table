@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "pv_node")(type "KiCad")(uri "${KIPRJMOD}/libs/pv_node.pretty")(options "")(descr "Local non-PTH THT footprints (2.0mm/0.7mm)"))
+)
